@@ -3,140 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>Mic test</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#120a09">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
+<title>English on Stage</title>
 <style>
-  :root { --bg:#120a09; --card:#1f1513; --ink:#fff; --muted:#b9a9a4; --ok:#3ddc84; --bad:#ff4d6d; --sun:#ffd84a; --pink:#ff2e7e; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.4 -apple-system, system-ui, Rubik, sans-serif; text-align:center; padding:16px 14px 40px; }
-  .bi { display:inline-flex; flex-direction:column; align-items:center; gap:1px; line-height:1.15; }
+  html, body { height:100%; margin:0; }
+  body { background:radial-gradient(ellipse at 50% 0%, #3a1b14 0%, #120a09 60%); color:#fff; font:16px/1.4 -apple-system, system-ui, sans-serif; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .box { width:min(86vw, 340px); }
+  .bi { display:flex; flex-direction:column; align-items:center; gap:2px; line-height:1.15; }
   .bi .en { direction:ltr; }
   .bi .he { font-size:.62em; opacity:.75; }
-  h1 { margin:6px 0 14px; font-size:26px; }
-  button { font:inherit; border:0; border-radius:16px; padding:12px 18px; margin:6px 4px; color:#fff; background:#3a2b28; font-size:18px; font-weight:700; }
-  button.main { background:var(--pink); box-shadow:0 5px 0 #a3134f; font-size:22px; padding:14px 28px; }
-  button.on { background:var(--ok); color:#000; }
-  .card { background:var(--card); border-radius:18px; padding:14px; margin:12px auto; max-width:520px; }
-  .word { font-size:56px; font-weight:800; color:var(--sun); direction:ltr; margin:4px 0; }
-  .heard { font-size:24px; direction:ltr; min-height:34px; color:#ddd; }
-  .verdict { font-size:30px; font-weight:800; min-height:40px; }
-  .verdict.ok { color:var(--ok); } .verdict.bad { color:var(--bad); }
-  .stats { display:flex; justify-content:center; gap:18px; font-size:15px; color:var(--muted); flex-wrap:wrap; }
-  .stats b { color:#fff; font-size:20px; }
-  .dot { display:inline-block; width:14px; height:14px; border-radius:50%; background:#555; vertical-align:middle; margin-inline-end:6px; }
-  .dot.live { background:var(--ok); box-shadow:0 0 10px var(--ok); }
-  #log { direction:ltr; text-align:left; font:12px/1.35 ui-monospace, Menlo, monospace; color:var(--muted); max-height:240px; overflow:auto; white-space:pre-wrap; }
-  .support { font-size:14px; color:var(--muted); direction:ltr; }
-  .row { display:flex; justify-content:center; flex-wrap:wrap; }
+  h1 { font-size:30px; margin:0 0 22px; font-weight:800; }
+  .lock { font-size:44px; margin-bottom:6px; }
+  input { width:100%; box-sizing:border-box; font:inherit; font-size:20px; padding:14px; border-radius:14px; border:2px solid #4a3530; background:#1f1513; color:#fff; text-align:center; direction:ltr; outline:none; }
+  input:focus { border-color:#ff2e7e; }
+  button { margin-top:14px; width:100%; font:inherit; font-size:22px; font-weight:800; padding:14px; border:0; border-radius:16px; color:#fff; background:#ff2e7e; box-shadow:0 5px 0 #a3134f; }
+  button:disabled { opacity:.6; }
+  .msg { min-height:44px; margin-top:14px; font-size:16px; color:#ffb3c6; }
+  .bar { height:10px; border-radius:6px; background:#2b1d1a; overflow:hidden; margin-top:18px; }
+  .bar i { display:block; height:100%; width:0; background:#3ddc84; transition:width .2s; }
+  .hide { display:none; }
 </style>
 </head>
 <body>
-<h1><span class="bi"><span class="en">Microphone test</span><span class="he">בדיקת מיקרופון</span></span></h1>
-
-<div class="card">
-  <div class="support" id="support"></div>
-  <div class="row">
-    <button class="main" id="go"><span class="bi"><span class="en">Start</span><span class="he">התחלה</span></span></button>
-    <button id="music"><span class="bi"><span class="en">Music while listening</span><span class="he">מוזיקה בזמן הקשבה</span></span></button>
+<div class="box">
+  <div class="lock">🎤</div>
+  <h1><span class="bi"><span class="en">English on Stage</span><span class="he">אנגלית על הבמה</span></span></h1>
+  <form id="form" class="hide" autocomplete="off">
+    <input id="pw" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="password · סיסמה">
+    <button id="go" type="submit"><span class="bi"><span class="en">Let's go!</span><span class="he">יאללה!</span></span></button>
+  </form>
+  <div id="load" class="hide">
+    <div class="bi"><span class="en">Loading...</span><span class="he">טוען...</span></div>
+    <div class="bar"><i id="barI"></i></div>
   </div>
-  <div><span class="dot" id="dot"></span><span id="state">off</span></div>
+  <div class="msg" id="msg"></div>
 </div>
-
-<div class="card">
-  <div class="bi"><span class="en">Say the word</span><span class="he">תגידי את המילה</span></div>
-  <div class="word" id="word">–</div>
-  <div class="heard" id="heard"></div>
-  <div class="verdict" id="verdict"></div>
-  <div class="row"><button id="skip"><span class="bi"><span class="en">Next word</span><span class="he">מילה הבאה</span></span></button></div>
-</div>
-
-<div class="card">
-  <div class="stats">
-    <span class="bi"><span class="en">Correct <b id="nOk">0</b></span><span class="he">נכון</span></span>
-    <span class="bi"><span class="en">Missed <b id="nBad">0</b></span><span class="he">לא זוהה</span></span>
-    <span class="bi"><span class="en">Restarts <b id="nRe">0</b></span><span class="he">הפעלות מחדש</span></span>
-    <span class="bi"><span class="en">Avg time <b id="tAvg">–</b></span><span class="he">זמן ממוצע</span></span>
-  </div>
-</div>
-
-<div class="card">
-  <div class="bi" style="margin-bottom:6px"><span class="en">Log</span><span class="he">יומן</span></div>
-  <div id="log"></div>
-</div>
-
 <script>
-const $ = id => document.getElementById(id);
-const WORDS = ['I','you','he','she','it','we','they','me','him','her','us','them','my','your','his','our','their','mine','yours','this','that','these','those','who','what','someone','nobody','everyone','myself','yourself'];
-/* words the recogniser often writes another way */
-const SAME = { i:['eye','aye','hi','ai'], you:['u','yu','ewe','yew'], we:['wee','v','oui','whee'], us:['u.s.','u.s','usa'], her:['hur','hurr','huh'], him:['hymn','em'], he:['hee','hey'], she:['shee'], it:['eat','id'], me:['mi','mee'], our:['hour','are'], their:['there',"they're",'there\'s'], they:['day','thay'], your:["you're",'yore','ur'], who:['hoo','whom'], those:['doze','toes'], these:['thees','dese'], mine:['mind'], his:['is','hiss'] };
-const log = (...a) => { const t = new Date().toLocaleTimeString('en-GB'); $('log').textContent = t + '  ' + a.join(' ') + '\n' + $('log').textContent.slice(0, 6000); };
+(() => {
+  const $ = id => document.getElementById(id);
+  const KEY = 'es-key';
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const say = (en, he) => { $('msg').innerHTML = '<span class="bi"><span class="en">' + en + '</span><span class="he">' + he + '</span></span>'; };
+  const sub = window.crypto && crypto.subtle;
+  let M = null, key = null;
 
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-$('support').textContent = 'SpeechRecognition: ' + (SR ? 'yes' : 'NO') + ' · getUserMedia: ' + (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? 'yes' : 'NO') + ' · ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 90);
+  const map = Object.create(null), waits = Object.create(null);
+  window.__A = p => map[p] || p;
+  window.__AR = p => !!map[p];
+  window.__AW = p => map[p] ? Promise.resolve(map[p]) : new Promise(r => { (waits[p] = waits[p] || []).push(r); });
+  const put = (p, url) => { map[p] = url; (waits[p] || []).forEach(r => r(url)); delete waits[p]; };
 
-let rec = null, want = false, live = false, restarts = 0, word = '', tShow = 0, ok = 0, bad = 0, times = [], done = false, missT = 0;
+  async function open(bytes) { const iv = bytes.subarray(0, 12), ct = bytes.subarray(12); return new Uint8Array(await sub.decrypt({name: 'AES-GCM', iv}, key, ct)); }
+  async function keyFromRaw(raw) { return sub.importKey('raw', raw, {name: 'AES-GCM'}, false, ['decrypt']); }
+  async function checkKey() { try { const t = new TextDecoder().decode(await open(b64(M.check))); return t === 'english-stage-ok'; } catch (e) { return false; } }
 
-function norm(s) { return s.toLowerCase().replace(/[^a-z'. ]/g, ' ').split(/\s+/).filter(Boolean); }
-function matches(text, w) {
-  const target = w.toLowerCase(), alts = [target].concat(SAME[target] || []);
-  return norm(text).some(t => alts.includes(t.replace(/\.$/, '')));
-}
-function nextWord() {
-  let w; do { w = WORDS[Math.floor(Math.random() * WORDS.length)]; } while (w === word);
-  word = w; done = false; tShow = performance.now();
-  $('word').textContent = w; $('heard').textContent = ''; $('verdict').textContent = ''; $('verdict').className = 'verdict';
-  clearTimeout(missT); missT = setTimeout(() => { if (!done && want) { bad++; $('nBad').textContent = bad; $('verdict').textContent = '✗'; $('verdict').className = 'verdict bad'; log('missed:', word); setTimeout(nextWord, 900); } }, 6000);
-}
-function setLive(v, why) { live = v; $('dot').className = 'dot' + (v ? ' live' : ''); $('state').textContent = v ? 'listening' : 'off' + (why ? ' (' + why + ')' : ''); }
-
-function build() {
-  const r = new SR();
-  r.lang = 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 5;
-  r.onstart = () => { setLive(true); log('start'); };
-  r.onaudiostart = () => log('audio start');
-  r.onend = () => { setLive(false, 'ended'); log('end'); if (want) { restarts++; $('nRe').textContent = restarts; setTimeout(() => { try { r.start(); } catch (e) { log('restart failed', e.message); } }, 150); } };
-  r.onerror = e => { log('error', e.error, e.message || ''); if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { want = false; setLive(false, e.error); $('go').classList.remove('on'); } };
-  r.onresult = e => {
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const res = e.results[i], alts = [];
-      for (let k = 0; k < res.length; k++) alts.push(res[k].transcript.trim());
-      $('heard').textContent = alts[0];
-      if (res.isFinal) log('heard:', alts.join(' | '));
-      if (!done && word && alts.some(a => matches(a, word))) {
-        done = true; clearTimeout(missT);
-        const dt = (performance.now() - tShow) / 1000; times.push(dt);
-        ok++; $('nOk').textContent = ok; $('tAvg').textContent = (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) + 's';
-        $('verdict').textContent = '✓ ' + dt.toFixed(1) + 's'; $('verdict').className = 'verdict ok';
-        log('match', word, 'in', dt.toFixed(2) + 's', res.isFinal ? '(final)' : '(interim)');
-        setTimeout(nextWord, 900);
-      }
+  let got = 0, need = 1;
+  const tick = n => { got += n; $('barI').style.width = Math.min(100, got / need * 100).toFixed(1) + '%'; };
+  async function fetchPack(pk, count) {
+    const parts = await Promise.all(pk.c.map(async name => {
+      const r = await fetch(name); if (!r.ok) throw new Error('missing ' + name);
+      const b = new Uint8Array(await r.arrayBuffer()); if (count) tick(b.length); return b;
+    }));
+    const all = new Uint8Array(parts.reduce((a, b) => a + b.length, 0)); let o = 0;
+    for (const b of parts) { all.set(b, o); o += b.length; }
+    const plain = await open(all);
+    const hl = new DataView(plain.buffer, plain.byteOffset, 4).getUint32(0, true);
+    const head = JSON.parse(new TextDecoder().decode(plain.subarray(4, 4 + hl)));
+    const base = 4 + hl, out = {};
+    for (const [path, type, off, len] of head.f) {
+      const bytes = plain.subarray(base + off, base + off + len);
+      if (type === 'text/html') out[path] = new TextDecoder().decode(bytes);
+      else put(path, URL.createObjectURL(new Blob([bytes], {type})));
     }
-  };
-  return r;
-}
+    return out;
+  }
 
-$('go').onclick = () => {
-  if (!SR) { log('this browser has no speech recognition'); return; }
-  if (want) { want = false; $('go').classList.remove('on'); try { rec.stop(); } catch (e) {} log('stopped by user'); return; }
-  want = true; $('go').classList.add('on');
-  if (!rec) rec = build();
-  try { rec.start(); } catch (e) { log('start failed', e.message); }
-  nextWord();
-};
-$('skip').onclick = nextWord;
+  /* swap this page for the game, keeping the unlock helpers above */
+  function startGame(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    for (const a of doc.documentElement.attributes) document.documentElement.setAttribute(a.name, a.value);
+    document.title = doc.title || document.title;
+    document.head.replaceChildren(...[...doc.head.childNodes].map(n => document.importNode(n, true)));
+    const scripts = [];
+    document.body.replaceChildren();
+    for (const a of doc.body.attributes) document.body.setAttribute(a.name, a.value);
+    for (const n of [...doc.body.childNodes]) { if (n.nodeName === 'SCRIPT') scripts.push(n.textContent); else document.body.appendChild(document.importNode(n, true)); }
+    for (const t of scripts) { const s = document.createElement('script'); s.textContent = t; document.body.appendChild(s); }
+  }
 
-/* a plain synthesized beat, to check that music and listening can run together */
-let ac = null, beatT = 0, beatOn = false;
-function kick(t) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + .18); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .3); }
-function hat(t) { const b = ac.createBuffer(1, ac.sampleRate * .05, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6000; g.gain.value = .25; s.buffer = b; s.connect(f).connect(g).connect(ac.destination); s.start(t); }
-function loop() { const t = ac.currentTime + .05, q = 60 / 92 / 2; for (let i = 0; i < 8; i++) { if (i % 4 === 0) kick(t + i * q); hat(t + i * q); } beatT = setTimeout(loop, q * 8 * 1000); }
-$('music').onclick = () => {
-  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-  beatOn = !beatOn; $('music').classList.toggle('on', beatOn);
-  if (beatOn) { ac.resume(); loop(); log('music on'); } else { clearTimeout(beatT); log('music off'); }
-};
-document.addEventListener('visibilitychange', () => log('page', document.visibilityState));
-log('ready');
+  async function run() {
+    $('form').classList.add('hide'); $('load').classList.remove('hide'); $('msg').textContent = '';
+    try {
+      const eager = M.packs.filter(p => !p.lazy), lazy = M.packs.filter(p => p.lazy);
+      need = eager.reduce((a, p) => a + p.c.length, 0) * 1.8e6;
+      const res = await Promise.all(eager.map(p => fetchPack(p, true)));
+      const html = Object.assign({}, ...res)['index.html'];
+      /* the music and the full song keep loading after the game starts */
+      lazy.reduce((ch, p) => ch.then(() => fetchPack(p, false)).catch(() => {}), Promise.resolve());
+      startGame(html);
+    } catch (e) {
+      $('load').classList.add('hide');
+      say('Could not load. Check the internet and try again.', 'לא הצלחתי לטעון. בדקי את האינטרנט ונסי שוב.');
+      $('form').classList.remove('hide');
+    }
+  }
+
+  async function unlock(pw) {
+    const base = await sub.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    const raw = new Uint8Array(await sub.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: b64(M.salt), iterations: M.iter}, base, 256));
+    key = await keyFromRaw(raw);
+    if (!(await checkKey())) return false;
+    try { localStorage.setItem(KEY, btoa(String.fromCharCode(...raw))); } catch (e) {}
+    return true;
+  }
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pw = $('pw').value.trim().toLowerCase(); if (!pw) return;
+    $('go').disabled = true; say('Checking...', 'בודק...');
+    let ok = false; try { ok = await unlock(pw); } catch (err) {}
+    $('go').disabled = false;
+    if (ok) run(); else { say('Wrong password', 'סיסמה לא נכונה'); $('pw').select(); }
+  });
+
+  (async () => {
+    if (!sub) { say('This browser cannot open the game.', 'הדפדפן הזה לא יכול לפתוח את המשחק.'); return; }
+    try { M = await (await fetch('m.json', {cache: 'no-cache'})).json(); }
+    catch (e) { say('Could not load. Check the internet and try again.', 'לא הצלחתי לטעון. בדקי את האינטרנט ונסי שוב.'); return; }
+    let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+    if (saved) { try { key = await keyFromRaw(b64(saved)); if (await checkKey()) { run(); return; } } catch (e) {} try { localStorage.removeItem(KEY); } catch (e) {} }
+    $('form').classList.remove('hide'); $('pw').focus();
+  })();
+})();
 </script>
 </body>
 </html>
