@@ -47,7 +47,9 @@
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const say = (en, he) => { $('msg').innerHTML = '<span class="bi"><span class="en">' + en + '</span><span class="he">' + he + '</span></span>'; };
   const sub = window.crypto && crypto.subtle;
-  let M = null, key = null;
+  /* each player has his own key and his own parts; the first loader kept one player at the top level */
+  let M = null, key = null, PL = null;
+  const players = () => M.players || [{check: M.check, packs: M.packs}];
 
   const map = Object.create(null), waits = Object.create(null);
   window.__A = p => map[p] || p;
@@ -57,7 +59,9 @@
 
   async function open(bytes) { const iv = bytes.subarray(0, 12), ct = bytes.subarray(12); return new Uint8Array(await sub.decrypt({name: 'AES-GCM', iv}, key, ct)); }
   async function keyFromRaw(raw) { return sub.importKey('raw', raw, {name: 'AES-GCM'}, false, ['decrypt']); }
-  async function checkKey() { try { const t = new TextDecoder().decode(await open(b64(M.check))); return t === 'english-stage-ok'; } catch (e) { return false; } }
+  async function checkOne(c) { try { const t = new TextDecoder().decode(await open(b64(c))); return t === 'english-stage-ok'; } catch (e) { return false; } }
+  /* whose game this key opens */
+  async function checkKey() { for (const p of players()) if (await checkOne(p.check)) { PL = p; return true; } return false; }
 
   let got = 0, need = 1;
   const tick = n => { got += n; $('barI').style.width = Math.min(100, got / need * 100).toFixed(1) + '%'; };
@@ -96,7 +100,7 @@
   async function run() {
     $('form').classList.add('hide'); $('load').classList.remove('hide'); $('msg').textContent = '';
     try {
-      const eager = M.packs.filter(p => !p.lazy), lazy = M.packs.filter(p => p.lazy);
+      const eager = PL.packs.filter(p => !p.lazy), lazy = PL.packs.filter(p => p.lazy);
       need = eager.reduce((a, p) => a + p.c.length, 0) * 1.8e6;
       const res = await Promise.all(eager.map(p => fetchPack(p, true)));
       const html = Object.assign({}, ...res)['index.html'];
@@ -105,7 +109,7 @@
       startGame(html);
     } catch (e) {
       $('load').classList.add('hide');
-      say('Could not load. Check the internet and try again.', 'לא הצלחתי לטעון. בדקי את האינטרנט ונסי שוב.');
+      say('Could not load. Check the internet and try again.', 'לא הצלחתי לטעון. בדקו את האינטרנט ונסו שוב.');
       $('form').classList.remove('hide');
     }
   }
@@ -131,7 +135,9 @@
   (async () => {
     if (!sub) { say('This browser cannot open the game.', 'הדפדפן הזה לא יכול לפתוח את המשחק.'); return; }
     try { M = await (await fetch('m.json', {cache: 'no-cache'})).json(); }
-    catch (e) { say('Could not load. Check the internet and try again.', 'לא הצלחתי לטעון. בדקי את האינטרנט ונסי שוב.'); return; }
+    catch (e) { say('Could not load. Check the internet and try again.', 'לא הצלחתי לטעון. בדקו את האינטרנט ונסו שוב.'); return; }
+    /* ?switch forgets this device's password, to open another player's game */
+    if (/[?&]switch\b/.test(location.search)) { try { localStorage.removeItem(KEY); } catch (e) {} history.replaceState(null, '', location.pathname); }
     let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
     if (saved) { try { key = await keyFromRaw(b64(saved)); if (await checkKey()) { run(); return; } } catch (e) {} try { localStorage.removeItem(KEY); } catch (e) {} }
     $('form').classList.remove('hide'); $('pw').focus();
